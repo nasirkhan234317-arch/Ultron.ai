@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ultron_bg"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Top Command Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.22"
+                android:text="U L T R O N"
+                android:textColor="@color/ultron_crimson"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tvSubtitleStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="AUTONOMOUS VOICE CORE • READY"
+                android:textColor="@color/ultron_text_secondary"
+                android:textSize="11sp"
+                android:letterSpacing="0.08" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvBrainMode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_pill_warn"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:text="OFFLINE MODE"
+            android:textColor="@color/ultron_crimson_glow"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnSettings"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_card_cyber"
+            android:contentDescription="Settings"
+            android:padding="8dp"
+            android:src="@drawable/ic_settings"
+            app:tint="@color/ultron_text_primary" />
+    </LinearLayout>
+
+    <!-- Permission Quick-Setup Strip -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/chipPermMic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_warn"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="● Mic &amp; Calls"
+                android:textColor="@color/ultron_text_primary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/chipPermAccessibility"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_warn"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="● Screen Control"
+                android:textColor="@color/ultron_text_primary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/chipPermOverlay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_warn"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="● Floating HUD"
+                android:textColor="@color/ultron_text_primary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/chipPermNotifications"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_warn"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="● Notif Reader"
+                android:textColor="@color/ultron_text_primary"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Ultron Reactor Core + Live Status Card -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_card_cyber"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <FrameLayout
+            android:layout_width="136dp"
+            android:layout_height="136dp">
+
+            <com.ultron.ai.ui.UltronOrbView
+                android:id="@+id/ultronCoreOrb"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clickable="true"
+                android:focusable="true" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvLiveTranscript"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:text="@string/status_ready"
+            android:textColor="@color/ultron_text_primary"
+            android:textSize="13sp" />
+
+        <!-- Background Control Toggles -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="Floating HUD"
+                    android:textColor="@color/ultron_text_secondary"
+                    android:textSize="12sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchHud"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end|center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="Hey Ultron"
+                    android:textColor="@color/ultron_text_secondary"
+                    android:textSize="12sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchWakeWord"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnAbortTask"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/ultron_crimson_dark"
+            android:text="ABORT ACTIVE TASK"
+            android:textColor="@color/ultron_text_primary"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Live Agent Execution & Conversation Feed -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvChatLog"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginBottom="10dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingVertical="4dp" />
+
+    <!-- Bottom Command Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/etCommand"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_input_cyber"
+            android:hint="@string/hint_command"
+            android:imeOptions="actionSend"
+            android:inputType="textCapSentences"
+            android:paddingHorizontal="16dp"
+            android:singleLine="true"
+            android:textColor="@color/ultron_text_primary"
+            android:textColorHint="@color/ultron_text_secondary"
+            android:textSize="13sp" />
+
+        <ImageButton
+            android:id="@+id/btnSendCommand"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_card_cyber"
+            android:contentDescription="Send Command"
+            android:padding="11dp"
+            android:src="@drawable/ic_send"
+            app:tint="@color/ultron_crimson_glow" />
+
+        <ImageButton
+            android:id="@+id/btnMicCommand"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_circle_crimson"
+            android:contentDescription="Speak Command"
+            android:padding="12dp"
+            android:src="@drawable/ic_mic"
+            app:tint="@color/ultron_text_primary" />
+    </LinearLayout>
+
+</LinearLayout>

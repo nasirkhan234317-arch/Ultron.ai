@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ULTRON AI</string>
+    <string name="accessibility_service_label">ULTRON AI Phone Controller</string>
+    <string name="accessibility_service_description">Allows ULTRON AI to read the active screen, tap buttons, scroll, type messages, and automate apps using your voice commands.</string>
+    <string name="notification_service_label">ULTRON AI Notification Reader</string>
+    <string name="hint_command">Type or speak a command (e.g. Rahul ko WhatsApp karo)...</string>
+    <string name="status_ready">ULTRON CORE ONLINE — Tap orb or say "Hey Ultron"</string>
+</resources>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/hudRoot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="4dp">
+
+    <!-- Draggable Floating Ultron Orb -->
+    <com.ultron.ai.ui.UltronOrbView
+        android:id="@+id/hudOrb"
+        android:layout_width="62dp"
+        android:layout_height="62dp" />
+
+    <!-- Expandable Sci-Fi HUD Status Pill -->
+    <LinearLayout
+        android:id="@+id/hudExpandedPanel"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_hud_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvHudState"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.12"
+                android:text="ULTRON LISTENING"
+                android:textColor="@color/ultron_crimson_glow"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHudMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="Boliye Boss..."
+                android:textColor="@color/ultron_text_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnHudStop"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_circle_crimson"
+            android:contentDescription="Stop Task"
+            android:padding="7dp"
+            android:src="@drawable/ic_stop"
+            app:tint="@color/ultron_text_primary" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Cyber Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FF1E38" />
+    <!-- Inner Arc Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,32 A22,22 0 1,1 53.99,32 Z"
+        android:strokeWidth="2"
+        android:strokeColor="#FF4D6A" />
+    <!-- Ultron Glowing Visor Eyes -->
+    <path
+        android:fillColor="#FF1E38"
+        android:pathData="M34,49 L49,53 L47,58 L35,55 Z" />
+    <path
+        android:fillColor="#FF1E38"
+        android:pathData="M74,49 L59,53 L61,58 L73,55 Z" />
+    <!-- Core Dot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,66m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+</vector>
