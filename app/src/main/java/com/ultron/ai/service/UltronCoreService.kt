@@ -11,7 +11,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.ultron.ai.R
@@ -23,6 +25,7 @@ import com.ultron.ai.model.UltronState
 import com.ultron.ai.ui.MainActivity
 import com.ultron.ai.voice.UltronTtsEngine
 import com.ultron.ai.voice.UltronVoiceEngine
+import com.ultron.ai.voice.VoiceBiometricWakeListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,17 +34,24 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * Persistent foreground core orchestrating Ultron's voice engine, TTS voice,
- * floating HUD overlay, notification announcements, and Gemini automation agent.
+ * Persistent foreground core orchestrating Ultron v2.0:
+ *  - Biometric Owner Voice Lock Wake Listener OR Standard Wake-Word Engine
+ *  - Animated Cyber Avatar Floating HUD Overlay
+ *  - TTS Voice with lip-sync state propagation
+ *  - Autonomous Gemini Agent + Payments + Custom Commands + AI Tools
  */
 class UltronCoreService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private lateinit var ttsEngine: UltronTtsEngine
     private lateinit var voiceEngine: UltronVoiceEngine
+    private lateinit var biometricWakeListener: VoiceBiometricWakeListener
     private lateinit var agentEngine: UltronAgentEngine
     private lateinit var overlayManager: UltronOverlayManager
+
+    private var enrollmentMicHold = false
 
     override fun onCreate() {
         super.onCreate()
@@ -56,14 +66,28 @@ class UltronCoreService : Service() {
             if (::voiceEngine.isInitialized) {
                 voiceEngine.onTtsSpeakingChanged(isSpeaking)
             }
+            if (::biometricWakeListener.isInitialized && !enrollmentMicHold) {
+                biometricWakeListener.setPaused(isSpeaking)
+            }
             if (!isSpeaking && UltronStateBus.state.value == UltronState.SPEAKING) {
                 val idleState = if (prefs.wakeWordEnabled) UltronState.WAKE_LISTENING else UltronState.IDLE
-                val idleMsg = if (prefs.wakeWordEnabled) "Listening for \"Hey Ultron\"..." else "ULTRON READY"
+                val idleMsg = when {
+                    prefs.wakeWordEnabled && prefs.voiceLockEnabled && app.voicePrintManager.isEnrolled() ->
+                        "🔒 Voice Lock Active — Say \"Hey Ultron\""
+                    prefs.wakeWordEnabled -> "Listening for \"Hey Ultron\"..."
+                    else -> "ULTRON READY"
+                }
                 UltronStateBus.setState(idleState, idleMsg)
             }
         }
 
-        agentEngine = UltronAgentEngine(this, prefs, app.memoryManager, ttsEngine)
+        agentEngine = UltronAgentEngine(
+            context = this,
+            prefs = prefs,
+            memoryManager = app.memoryManager,
+            customCommandManager = app.customCommandManager,
+            ttsEngine = ttsEngine
+        )
 
         voiceEngine = UltronVoiceEngine(
             context = this,
@@ -74,6 +98,30 @@ class UltronCoreService : Service() {
             },
             onCommandCaptured = { command ->
                 agentEngine.executeCommand(command)
+                scheduleResumeBiometricGate(2200L)
+            }
+        )
+
+        biometricWakeListener = VoiceBiometricWakeListener(
+            context = this,
+            prefs = prefs,
+            voicePrintManager = app.voicePrintManager,
+            onOwnerVoiceVerified = { verifyResult ->
+                mainHandler.post {
+                    val badge = "✓ ${prefs.userName} Voice Verified (${verifyResult.combinedScore}%)"
+                    UltronStateBus.appendMessage(ChatRole.SYSTEM, "🔓 $badge")
+                    UltronStateBus.setState(UltronState.LISTENING, "$badge — Boliye...")
+                    voiceEngine.startActiveCommandListening(playTone = true)
+                    // Safety resume in case speech recognizer returns NO_MATCH
+                    scheduleResumeBiometricGate(8500L)
+                }
+            },
+            onUnknownVoiceBlocked = { verifyResult ->
+                mainHandler.post {
+                    UltronStateBus.setTranscript(
+                        "🔒 Voice Lock: Unknown voice blocked (${verifyResult.combinedScore}%)"
+                    )
+                }
             }
         )
 
@@ -83,7 +131,7 @@ class UltronCoreService : Service() {
                 if (agentEngine.isRunning()) {
                     agentEngine.abort(announce = true)
                 } else {
-                    voiceEngine.startActiveCommandListening(playTone = true)
+                    startActiveListeningWithGatePause()
                 }
             },
             onStopTapped = {
@@ -100,7 +148,6 @@ class UltronCoreService : Service() {
             }
         }
 
-        // Observe live state & RMS for the floating HUD overlay
         serviceScope.launch {
             UltronStateBus.state.collectLatest { st ->
                 overlayManager.updateState(st, UltronStateBus.liveTranscript.value)
@@ -123,7 +170,7 @@ class UltronCoreService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startAsForeground()
         when (intent?.action) {
-            ACTION_START_LISTEN -> voiceEngine.startActiveCommandListening(playTone = true)
+            ACTION_START_LISTEN -> startActiveListeningWithGatePause()
             ACTION_EXECUTE_TEXT -> {
                 val cmd = intent.getStringExtra(EXTRA_COMMAND).orEmpty()
                 if (cmd.isNotBlank()) agentEngine.executeCommand(cmd)
@@ -135,7 +182,16 @@ class UltronCoreService : Service() {
             ACTION_SYNC_CONFIG -> applyPreferences()
             ACTION_TEST_VOICE -> {
                 val user = UltronApplication.instance.prefs.userName
-                ttsEngine.speak("Greetings $user. Ultron voice core fully operational. Boliye kya karna hai?")
+                ttsEngine.speak("Greetings $user. Ultron v2 Cyber Avatar, Voice Lock, and AI Tools core fully operational.")
+            }
+            ACTION_HOLD_MIC_FOR_ENROLL -> {
+                enrollmentMicHold = true
+                biometricWakeListener.stop()
+                voiceEngine.stopAll()
+            }
+            ACTION_RELEASE_MIC_AFTER_ENROLL -> {
+                enrollmentMicHold = false
+                applyPreferences()
             }
             ACTION_STOP_SERVICE -> {
                 stopSelf()
@@ -145,17 +201,54 @@ class UltronCoreService : Service() {
         return START_STICKY
     }
 
+    private fun startActiveListeningWithGatePause() {
+        biometricWakeListener.setPaused(true)
+        mainHandler.postDelayed({
+            voiceEngine.startActiveCommandListening(playTone = true)
+            scheduleResumeBiometricGate(8500L)
+        }, 120L)
+    }
+
+    private fun scheduleResumeBiometricGate(delayMs: Long) {
+        val app = UltronApplication.instance
+        val prefs = app.prefs
+        if (!prefs.wakeWordEnabled || !prefs.voiceLockEnabled || !app.voicePrintManager.isEnrolled()) return
+        mainHandler.postDelayed({
+            if (!enrollmentMicHold &&
+                UltronStateBus.state.value != UltronState.LISTENING &&
+                UltronStateBus.state.value != UltronState.SPEAKING
+            ) {
+                biometricWakeListener.setPaused(false)
+            }
+        }, delayMs)
+    }
+
     private fun applyPreferences() {
-        val prefs = UltronApplication.instance.prefs
+        val app = UltronApplication.instance
+        val prefs = app.prefs
         ttsEngine.applyVoiceConfig()
 
         if (prefs.hudEnabled) {
             overlayManager.show()
+            overlayManager.updateAvatarStyle(prefs.avatarStyle, prefs.avatarTheme)
         } else {
             overlayManager.hide()
         }
 
-        voiceEngine.setWakeWordEnabled(prefs.wakeWordEnabled)
+        if (enrollmentMicHold) return
+
+        val useBiometricLock = prefs.wakeWordEnabled &&
+            prefs.voiceLockEnabled &&
+            app.voicePrintManager.isEnrolled()
+
+        if (useBiometricLock) {
+            voiceEngine.setWakeWordEnabled(false)
+            biometricWakeListener.start()
+            biometricWakeListener.setPaused(false)
+        } else {
+            biometricWakeListener.stop()
+            voiceEngine.setWakeWordEnabled(prefs.wakeWordEnabled)
+        }
     }
 
     private fun startAsForeground() {
@@ -177,8 +270,8 @@ class UltronCoreService : Service() {
 
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_ultron_notif)
-            .setContentTitle("ULTRON AI CORE ACTIVE")
-            .setContentText("Voice control & phone automation ready")
+            .setContentTitle("ULTRON AI v2.0 CORE ACTIVE")
+            .setContentText("Voice Lock, AI Avatar & Phone Control ready")
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(openDashboardIntent)
@@ -217,7 +310,7 @@ class UltronCoreService : Service() {
                 "ULTRON AI Core Service",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps Ultron voice assistant and floating HUD active"
+                description = "Keeps Ultron voice assistant, Voice Lock, and floating avatar active"
             }
             val nm = getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(channel)
@@ -228,6 +321,8 @@ class UltronCoreService : Service() {
 
     override fun onDestroy() {
         UltronNotificationListenerService.onImportantNotificationCallback = null
+        mainHandler.removeCallbacksAndMessages(null)
+        biometricWakeListener.stop()
         overlayManager.hide()
         voiceEngine.destroy()
         ttsEngine.shutdown()
@@ -243,6 +338,8 @@ class UltronCoreService : Service() {
         const val ACTION_ABORT = "com.ultron.ai.action.ABORT"
         const val ACTION_SYNC_CONFIG = "com.ultron.ai.action.SYNC_CONFIG"
         const val ACTION_TEST_VOICE = "com.ultron.ai.action.TEST_VOICE"
+        const val ACTION_HOLD_MIC_FOR_ENROLL = "com.ultron.ai.action.HOLD_MIC_FOR_ENROLL"
+        const val ACTION_RELEASE_MIC_AFTER_ENROLL = "com.ultron.ai.action.RELEASE_MIC_AFTER_ENROLL"
         const val ACTION_STOP_SERVICE = "com.ultron.ai.action.STOP_SERVICE"
         const val EXTRA_COMMAND = "extra_command"
 

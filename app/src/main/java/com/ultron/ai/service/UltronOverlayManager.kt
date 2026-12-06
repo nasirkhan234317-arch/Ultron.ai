@@ -14,6 +14,8 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.ultron.ai.R
+import com.ultron.ai.model.AvatarStyle
+import com.ultron.ai.model.AvatarTheme
 import com.ultron.ai.model.UltronState
 import com.ultron.ai.ui.UltronOrbView
 import kotlin.math.abs
@@ -165,5 +167,9 @@ class UltronOverlayManager(
 
     fun updateRms(rms: Float) {
         hudOrb?.setAudioRms(rms)
+    }
+
+    fun updateAvatarStyle(style: AvatarStyle, theme: AvatarTheme) {
+        hudOrb?.setAvatarConfig(style, theme)
     }
 }

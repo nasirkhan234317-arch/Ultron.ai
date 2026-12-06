@@ -16,6 +16,55 @@ enum class ChatRole {
     SYSTEM
 }
 
+enum class AvatarStyle(val displayName: String) {
+    CYBER_HEAD("Ultron Cyber Avatar"),
+    ARC_REACTOR("Arc Reactor Core"),
+    HOLOGRAM_VISOR("Tactical Visor HUD")
+}
+
+enum class AvatarTheme(val displayName: String, val primaryHex: String, val accentHex: String) {
+    CRIMSON("Ultron Crimson", "#FF1E38", "#FF5C77"),
+    CYAN("Jarvis Cyber Cyan", "#00E5FF", "#64FFDA"),
+    VIOLET("Quantum Violet", "#B388FF", "#FF4081"),
+    EMERALD("Matrix Emerald", "#00E676", "#18FFFF")
+}
+
+enum class CustomCommandType(val label: String) {
+    AI_PROMPT("Smart AI Multi-Step Command"),
+    OPEN_APP("Open App Instantly"),
+    AI_TOOL("Run External AI Tool (ChatGPT/Perplexity/etc.)"),
+    UPI_PAYMENT("UPI Payment Shortcut"),
+    WEBHOOK("Call Automation Webhook / API"),
+    SPEAK_ONLY("Custom Voice Reply")
+}
+
+data class CustomCommand(
+    val id: String,
+    val triggerPhrase: String,
+    val type: CustomCommandType = CustomCommandType.AI_PROMPT,
+    val payload: String,
+    val extra: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+data class VoiceVerifyResult(
+    val matched: Boolean,
+    val speakerScore: Int,
+    val pitchScore: Int,
+    val phraseScore: Int,
+    val combinedScore: Int,
+    val reason: String = ""
+)
+
+data class PendingPayment(
+    val recipient: String,
+    val upiId: String,
+    val amount: String,
+    val app: String,
+    val note: String,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
 data class ChatMessage(
     val id: Long = System.nanoTime(),
     val role: ChatRole,

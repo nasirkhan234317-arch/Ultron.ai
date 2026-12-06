@@ -1,66 +1,40 @@
-# ULTRON AI — Voice-Controlled Android Phone Assistant
+# ULTRON AI v2.0 — Cyber Avatar, Voice Lock, Safe UPI & AI Tools Commander
 
-**ULTRON AI** is a native Kotlin Android assistant that controls your entire smartphone hands-free via Hinglish & English voice commands, powered by Android's Accessibility Engine, Notification Listener, Floating HUD Overlay, and Google Gemini's autonomous multi-step AI loop.
-
----
-
-## Key Capabilities
-
-1. **Full-Screen Autonomous Automation (`UltronAccessibilityService`)**
-   - Reads the live screen UI tree across any app (WhatsApp, YouTube, Instagram, Swiggy, Chrome, etc.)
-   - Taps elements, types text, scrolls, swipes, navigates (`Back`, `Home`, `Recents`, `Screenshot`, `Lock Screen`)
-   - Captures compressed Vision screenshots on Android 11+ when UI text nodes are hidden
-2. **Instant System Controls (`SystemController` + `FastCommandRouter`)**
-   - Works **instantly (<50ms) even offline**: Torch/Flashlight, Volume, Brightness, Calls, SMS, Alarms, Timers, App Launcher, Wi-Fi/Bluetooth settings panels, Media controls, Battery & Time
-3. **Floating Ultron HUD & "Hey Ultron" Wake Word (`UltronOverlayManager` + `UltronVoiceEngine`)**
-   - Glowing crimson animated Arc-Reactor HUD orb draggable over any app
-   - Continuous background listening for `"Hey Ultron"` / `"Ultron"` (including phonetic Indian-accent variants)
-   - One-tap emergency **STOP** button on the HUD to abort any running automation instantly
-4. **Notification Reader, Direct Voice Reply & Personal Memory**
-   - Reads incoming notifications aloud (`UltronNotificationListenerService`)
-   - Directly replies to WhatsApp/SMS/Telegram/Instagram notifications via Android `RemoteInput` without leaving your current screen
-   - Persistent **Personal Memory Bank** (`PersonalMemoryManager`) — say *"Ultron yaad rakhna..."* or manage facts in Settings
+**ULTRON AI v2.0** is an advanced native Kotlin Android AI Assistant that controls your entire smartphone by voice — featuring a **Cybernetic Animated AI Avatar**, **Biometric Voice Lock ("Only My Voice")**, **Custom Voice Commands**, **Safe UPI Payment Automation**, and **Master AI Tool Orchestration**.
 
 ---
 
-## Sample Hinglish & English Voice Commands
+## What's New in v2.0
 
-| Category | Example Commands |
+1. **Cybernetic Animated AI Avatar (`UltronOrbView`)**
+   - 60fps futuristic Ultron Hologram Head with blinking glowing visor eyes, live **lip-syncing voice mouth bars**, and a 24-bar circular audio spectrum equalizer
+   - **AI Avatar Studio** in Settings: choose between *Ultron Cyber Avatar*, *Arc Reactor Core*, or *Tactical Visor HUD*, plus 4 neon hologram themes (*Crimson*, *Jarvis Cyan*, *Quantum Violet*, *Matrix Emerald*)
+2. **Biometric Voice Lock — Only Your Voice Wakes Ultron (`VoicePrintManager` + `VoiceBiometricWakeListener`)**
+   - Pure-Kotlin on-device DSP speaker verification using 16-band Log-Mel spectral filterbanks, fundamental vocal pitch (F0), and wake-phrase temporal contour
+   - Record 3 samples of *"Hey Ultron"* inside Settings → Ultron verifies your voiceprint in <25ms and blocks unknown speakers!
+   - Includes a live **Test Match** tool and adjustable strictness slider
+3. **Custom Voice Commands & Macros (`CustomCommandManager`)**
+   - Build unlimited custom voice triggers (e.g., `"gaming mode"`, `"good morning"`, `"pay rahul"`, `"ask chatgpt"`) directly in Settings **or by voice**!
+   - Supports Multi-Step AI Prompts, Instant App Launch, External AI Tools, UPI Payment Shortcuts, Custom Webhooks, and Voice Replies
+4. **Safe UPI & Payment Automation (`PaymentController`)**
+   - Voice-controlled payments via **Google Pay**, **PhonePe**, **Paytm**, **BHIM**, and universal `upi://pay` deep links
+   - **1-tap QR Scanner** launch (*"GPay QR scanner kholo"*)
+   - **Mandatory Voice Confirmation Guard** (*"Confirm"* / *"Cancel"*) + **UPI PIN Protection** — Ultron prepares recipient & amount and ALWAYS stops cleanly before the UPI PIN keypad
+5. **Master AI Tools Orchestrator (`AiToolsController`)**
+   - Launches and operates **ChatGPT, Claude, Perplexity, Gemini, DeepSeek, Copilot, Grok, Canva, Notion, GitHub, CapCut** (types your prompt & submits via Accessibility!)
+   - **Built-in AI Image Generator** — creates AI artwork and saves straight into `Pictures/UltronAI/` Gallery
+   - **Live Screen Vision Analyzer** (*"Screen dekho aur explain karo"*)
+   - **Live Web Research & Summarizer** + **Automation Webhooks** (n8n, Zapier, Make, Home Assistant)
+
+---
+
+## Example Hinglish & English Voice Commands
+
+| Feature | Voice Command Examples |
 |---|---|
-| **WhatsApp Automation** | *"Hey Ultron, Rahul ko WhatsApp par message bhejo ki main 10 minute mein aa raha hu"* |
-| **YouTube & Media** | *"YouTube par Arijit Singh ka gaana chalao"*, *"Next song"*, *"Music pause karo"* |
-| **Calls & SMS** | *"Maa ko call laga do"*, *"Rahul ko SMS bhejo ki ghar pahunch gaya"* |
-| **Notifications** | *"Notifications padho"*, *"Rahul ke message par reply kar do haan aa raha hu"* |
-| **System Controls** | *"Torch on karo"*, *"Brightness 80 percent karo"*, *"Volume full karo"*, *"Subah 7 baje ka alarm lagao"* |
-| **Screen Navigation** | *"Niche scroll karo"*, *"Screenshot lo"*, *"Back jao"*, *"Phone lock karo"* |
-| **Personal Memory** | *"Yaad rakhna mere Wi-Fi ka password hello123 hai"*, *"Mera Wi-Fi password kya tha?"* |
-
----
-
-## How to Build the APK (2 Ways)
-
-### Option 1: Build APK Directly on GitHub (No PC Needed!)
-1. Create a free GitHub repository and push this `ultron-ai/` folder.
-2. Open the **Actions** tab on GitHub — the included [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) workflow automatically runs **Build Ultron AI APK**.
-3. Wait ~2 minutes, open the finished run, and download **`ultron-ai-debug-apk`** (`app-debug.apk`).
-4. Install `app-debug.apk` on your Android phone!
-
-### Option 2: Build in Android Studio / Local Machine
-```bash
-gradle assembleDebug
-# Output APK: app/build/outputs/apk/debug/app-debug.apk
-```
-
----
-
-## First-Time Setup on Phone
-
-1. Open **ULTRON AI** and tap the 4 status pills at the top to grant:
-   - **Mic & Calls** (Microphone, Contacts, Call, SMS, Notifications)
-   - **Screen Control** → Enable *ULTRON AI Phone Controller* in Android Accessibility Settings
-   - **Floating HUD** → Allow *Display over other apps*
-   - **Notif Reader** → Allow *ULTRON AI Notification Reader*
-2. Tap the **Settings** gear icon (top right):
-   - Paste your free **Google Gemini API Key** from [aistudio.google.com](https://aistudio.google.com/apikey)
-   - Customize your name (e.g., *Boss*), wake words, voice pitch, and personal memories
-3. Turn ON **Floating HUD** and **Hey Ultron** switches on the dashboard — you're live!
+| **UPI Payments** | *"Rahul ko GPay se 500 rupaye bhejo"* → *"Confirm"*, *"PhonePe QR scanner kholo"* |
+| **AI Tools** | *"ChatGPT khol kar Python code likhwao"*, *"Perplexity par latest AI news search karo"* |
+| **AI Image Gen** | *"Cyberpunk Iron Man ki AI image banao"* |
+| **Screen Vision** | *"Screen dekho aur batao kya likha hai"*, *"Is math question ko solve karo"* |
+| **Custom Commands** | *"Gaming mode"*, *"Good morning"*, *"Ek custom command banao..."* |
+| **Full Phone Control** | *"Rahul ko WhatsApp karo 10 min mein aa raha hu"*, *"Torch on karo"*, *"Notifications padho"* |

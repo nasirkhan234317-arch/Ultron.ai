@@ -19,10 +19,14 @@ class FastCommandRouter(
         val lower = text.lowercase()
         if (lower.isEmpty()) return null
 
-        // Do NOT intercept multi-step / compound requests (e.g. "WhatsApp kholo aur Rahul ko message bhejo")
+        // Do NOT intercept multi-step / payment / AI tool / compound requests
         if (lower.contains(" aur ") || lower.contains(" and ") || lower.contains(" then ") ||
             lower.contains(" message ") || lower.contains(" bhejo") || lower.contains(" send ") ||
-            lower.contains(" reply ") || lower.contains(" play ") || lower.contains(" chalao")
+            lower.contains(" reply ") || lower.contains(" play ") || lower.contains(" chalao") ||
+            lower.contains(" pay ") || lower.contains(" rupay") || lower.contains(" rupee") ||
+            lower.contains(" upi ") || lower.contains(" image ") || lower.contains(" photo bana") ||
+            lower.contains(" chatgpt") || lower.contains(" perplexity") || lower.contains(" claude") ||
+            lower.contains(" deepseek") || lower.contains(" custom command") || lower.contains(" screen dekho")
         ) {
             return null
         }

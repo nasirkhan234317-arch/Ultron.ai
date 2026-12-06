@@ -2,6 +2,8 @@ package com.ultron.ai.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.ultron.ai.model.AvatarStyle
+import com.ultron.ai.model.AvatarTheme
 
 class UltronPreferences(context: Context) {
 
@@ -50,6 +52,26 @@ class UltronPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_WAKE_ENABLED, false)
         set(value) = prefs.edit().putBoolean(KEY_WAKE_ENABLED, value).apply()
 
+    var voiceLockEnabled: Boolean
+        get() = prefs.getBoolean(KEY_VOICE_LOCK_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(KEY_VOICE_LOCK_ENABLED, value).apply()
+
+    var voiceMatchThreshold: Int
+        get() = prefs.getInt(KEY_VOICE_THRESHOLD, 72)
+        set(value) = prefs.edit().putInt(KEY_VOICE_THRESHOLD, value.coerceIn(55, 90)).apply()
+
+    var avatarStyle: AvatarStyle
+        get() = AvatarStyle.values().firstOrNull {
+            it.name == prefs.getString(KEY_AVATAR_STYLE, AvatarStyle.CYBER_HEAD.name)
+        } ?: AvatarStyle.CYBER_HEAD
+        set(value) = prefs.edit().putString(KEY_AVATAR_STYLE, value.name).apply()
+
+    var avatarTheme: AvatarTheme
+        get() = AvatarTheme.values().firstOrNull {
+            it.name == prefs.getString(KEY_AVATAR_THEME, AvatarTheme.CRIMSON.name)
+        } ?: AvatarTheme.CRIMSON
+        set(value) = prefs.edit().putString(KEY_AVATAR_THEME, value.name).apply()
+
     var autoAnnounceNotifications: Boolean
         get() = prefs.getBoolean(KEY_AUTO_ANNOUNCE, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_ANNOUNCE, value).apply()
@@ -58,8 +80,12 @@ class UltronPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_VISION_ENABLED, true)
         set(value) = prefs.edit().putBoolean(KEY_VISION_ENABLED, value).apply()
 
+    var paymentConfirmRequired: Boolean
+        get() = prefs.getBoolean(KEY_PAYMENT_CONFIRM, true)
+        set(value) = prefs.edit().putBoolean(KEY_PAYMENT_CONFIRM, value).apply()
+
     var maxAgentSteps: Int
-        get() = prefs.getInt(KEY_MAX_STEPS, 10)
+        get() = prefs.getInt(KEY_MAX_STEPS, 12)
         set(value) = prefs.edit().putInt(KEY_MAX_STEPS, value.coerceIn(3, 20)).apply()
 
     fun hasApiKey(): Boolean = geminiApiKey.length >= 16
@@ -90,8 +116,13 @@ class UltronPreferences(context: Context) {
         private const val KEY_RATE = "voice_rate"
         private const val KEY_HUD_ENABLED = "hud_enabled"
         private const val KEY_WAKE_ENABLED = "wake_word_enabled"
+        private const val KEY_VOICE_LOCK_ENABLED = "voice_lock_enabled"
+        private const val KEY_VOICE_THRESHOLD = "voice_match_threshold"
+        private const val KEY_AVATAR_STYLE = "avatar_style"
+        private const val KEY_AVATAR_THEME = "avatar_theme"
         private const val KEY_AUTO_ANNOUNCE = "auto_announce_notifications"
         private const val KEY_VISION_ENABLED = "vision_fallback_enabled"
+        private const val KEY_PAYMENT_CONFIRM = "payment_confirm_required"
         private const val KEY_MAX_STEPS = "max_agent_steps"
     }
 }

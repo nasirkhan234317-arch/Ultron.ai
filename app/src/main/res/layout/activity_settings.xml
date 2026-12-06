@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:fontFamily="sans-serif-black"
             android:letterSpacing="0.14"
-            android:text="ULTRON CORE CONFIG"
+            android:text="ULTRON 2.0 STUDIO"
             android:textColor="@color/ultron_crimson"
             android:textSize="16sp" />
     </LinearLayout>
@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Gemini Brain Section -->
+            <!-- 1. AI AVATAR STUDIO -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -58,7 +58,181 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="AI BRAIN (GOOGLE GEMINI)"
+                    android:text="AI AVATAR STUDIO"
+                    android:textColor="@color/ultron_crimson_glow"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.ultron.ai.ui.UltronOrbView
+                        android:id="@+id/avatarPreview"
+                        android:layout_width="92dp"
+                        android:layout_height="92dp"
+                        android:layout_marginEnd="12dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Avatar Style"
+                            android:textColor="@color/ultron_text_secondary"
+                            android:textSize="11sp" />
+
+                        <Spinner
+                            android:id="@+id/spinnerAvatarStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="3dp"
+                            android:background="@drawable/bg_input_cyber"
+                            android:paddingHorizontal="10dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Hologram Color"
+                            android:textColor="@color/ultron_text_secondary"
+                            android:textSize="11sp" />
+
+                        <Spinner
+                            android:id="@+id/spinnerAvatarTheme"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="3dp"
+                            android:background="@drawable/bg_input_cyber"
+                            android:paddingHorizontal="10dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 2. BIOMETRIC VOICE LOCK (ONLY MY VOICE) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_card_cyber"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BIOMETRIC VOICE LOCK (ONLY MY VOICE)"
+                    android:textColor="@color/ultron_crimson_glow"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvVoiceEnrollStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Status: Not Enrolled — Record 'Hey Ultron' 3 times so ONLY your voice wakes Ultron."
+                    android:textColor="@color/ultron_text_primary"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnRecordVoiceSample"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/ultron_crimson"
+                        android:text="RECORD SAMPLE"
+                        android:textColor="@color/ultron_text_primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnTestVoiceLock"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/ultron_surface_elevated"
+                        android:text="TEST MATCH"
+                        android:textColor="@color/ultron_cyan"
+                        android:textSize="11sp" />
+
+                    <Button
+                        android:id="@+id/btnResetVoicePrint"
+                        android:layout_width="68dp"
+                        android:layout_height="42dp"
+                        android:backgroundTint="@color/ultron_surface_elevated"
+                        android:padding="0dp"
+                        android:text="RESET"
+                        android:textColor="@color/ultron_crimson_glow"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvThresholdLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Voice Lock Strictness: 72%"
+                    android:textColor="@color/ultron_text_secondary"
+                    android:textSize="12sp" />
+
+                <SeekBar
+                    android:id="@+id/seekVoiceThreshold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="35"
+                    android:progress="17" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Enable 'Only My Voice' Wake Lock (requires Hey Ultron ON)"
+                        android:textColor="@color/ultron_text_primary"
+                        android:textSize="12sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchVoiceLock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 3. CUSTOM VOICE COMMANDS BUILDER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_card_cyber"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CUSTOM VOICE COMMANDS &amp; MACROS"
                     android:textColor="@color/ultron_crimson_glow"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -67,14 +241,90 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Get a free API key from aistudio.google.com to unlock full multi-step screen automation (WhatsApp, YouTube, Instagram, etc.)."
+                    android:text="Create your own triggers (e.g. 'gaming mode', 'pay rahul', 'ask chatgpt') for apps, AI tools, UPI payments, or multi-step AI tasks."
+                    android:textColor="@color/ultron_text_secondary"
+                    android:textSize="11sp" />
+
+                <EditText
+                    android:id="@+id/etCustomTrigger"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_cyber"
+                    android:hint="Trigger phrase (e.g. gaming mode)"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/ultron_text_primary"
+                    android:textColorHint="@color/ultron_text_secondary"
+                    android:textSize="12sp" />
+
+                <Spinner
+                    android:id="@+id/spinnerCustomType"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_cyber"
+                    android:paddingHorizontal="10dp" />
+
+                <EditText
+                    android:id="@+id/etCustomPayload"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_cyber"
+                    android:hint="Action / AI prompt / App / Name|upi@id|Amount|gpay"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/ultron_text_primary"
+                    android:textColorHint="@color/ultron_text_secondary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnAddCustomCommand"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="@color/ultron_crimson"
+                    android:text="+ ADD CUSTOM COMMAND"
+                    android:textColor="@color/ultron_text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/customCommandsContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- 4. GEMINI AI BRAIN & PAYMENT SAFETY -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_card_cyber"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AI BRAIN (GOOGLE GEMINI) &amp; SECURITY"
+                    android:textColor="@color/ultron_crimson_glow"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Free API key: aistudio.google.com/apikey — unlocks full phone control, UPI automation, Vision screen scan, and AI Tools orchestration."
                     android:textColor="@color/ultron_text_secondary"
                     android:textSize="11sp" />
 
                 <EditText
                     android:id="@+id/etApiKey"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="44dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_input_cyber"
                     android:hint="Paste Gemini API Key (AIza...)"
@@ -87,7 +337,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:text="Gemini Model"
                     android:textColor="@color/ultron_text_secondary"
                     android:textSize="12sp" />
@@ -95,7 +345,7 @@
                 <Spinner
                     android:id="@+id/spinnerModel"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_cyber"
                     android:paddingHorizontal="12dp" />
@@ -120,9 +370,30 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Require Voice Confirmation before UPI Payments (Recommended)"
+                        android:textColor="@color/ultron_text_primary"
+                        android:textSize="12sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchPaymentConfirm"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Voice & Persona Section -->
+            <!-- 5. VOICE & WAKE WORD SETTINGS -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -142,15 +413,15 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Your Title / Name (e.g. Boss, Sir, Sahil)"
+                    android:layout_marginTop="8dp"
+                    android:text="Your Name / Title (e.g. Boss, Sir, Nasir)"
                     android:textColor="@color/ultron_text_secondary"
                     android:textSize="12sp" />
 
                 <EditText
                     android:id="@+id/etUserName"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_cyber"
                     android:hint="Boss"
@@ -162,7 +433,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:text="Wake Words (comma separated)"
                     android:textColor="@color/ultron_text_secondary"
                     android:textSize="12sp" />
@@ -170,7 +441,7 @@
                 <EditText
                     android:id="@+id/etWakeWords"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_cyber"
                     android:hint="ultron, hey ultron, ok ultron"
@@ -182,7 +453,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:text="Speech Language"
                     android:textColor="@color/ultron_text_secondary"
                     android:textSize="12sp" />
@@ -190,7 +461,7 @@
                 <Spinner
                     android:id="@+id/spinnerLanguage"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_input_cyber"
                     android:paddingHorizontal="12dp" />
@@ -199,7 +470,7 @@
                     android:id="@+id/tvPitchLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:text="Ultron Voice Pitch: 0.88"
                     android:textColor="@color/ultron_text_secondary"
                     android:textSize="12sp" />
@@ -230,7 +501,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -238,7 +509,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Auto-Announce Important Messages (WhatsApp/SMS)"
+                        android:text="Auto-Announce WhatsApp &amp; SMS Messages"
                         android:textColor="@color/ultron_text_primary"
                         android:textSize="12sp" />
 
@@ -251,7 +522,7 @@
                 <Button
                     android:id="@+id/btnTestVoice"
                     android:layout_width="match_parent"
-                    android:layout_height="42dp"
+                    android:layout_height="40dp"
                     android:layout_marginTop="10dp"
                     android:backgroundTint="@color/ultron_surface_elevated"
                     android:text="TEST ULTRON VOICE"
@@ -264,13 +535,13 @@
                 android:id="@+id/btnSaveSettings"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginBottom="18dp"
+                android:layout_marginBottom="16dp"
                 android:backgroundTint="@color/ultron_crimson"
                 android:text="SAVE CORE CONFIGURATION"
                 android:textColor="@color/ultron_text_primary"
                 android:textStyle="bold" />
 
-            <!-- Personal Memory Section -->
+            <!-- 6. PERSONAL MEMORY & SAVED UPI PAYEES -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -282,7 +553,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="PERSONAL MEMORY BANK"
+                    android:text="PERSONAL MEMORY &amp; SAVED UPI PAYEES"
                     android:textColor="@color/ultron_crimson_glow"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -291,7 +562,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Ultron remembers these personal facts across conversations. You can also say 'Ultron yaad rakhna...'."
+                    android:text="Save personal facts or UPI IDs (e.g. 'Rahul UPI is rahul@okaxis') so Ultron can pay or message them instantly by voice."
                     android:textColor="@color/ultron_text_secondary"
                     android:textSize="11sp" />
 
@@ -304,11 +575,11 @@
                     <EditText
                         android:id="@+id/etNewMemory"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="42dp"
                         android:layout_marginEnd="8dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_input_cyber"
-                        android:hint="Add fact (e.g. Mom's contact is Maa)"
+                        android:hint="e.g. Rahul UPI is rahul@okaxis"
                         android:paddingHorizontal="12dp"
                         android:textColor="@color/ultron_text_primary"
                         android:textColorHint="@color/ultron_text_secondary"
@@ -317,7 +588,7 @@
                     <Button
                         android:id="@+id/btnAddMemory"
                         android:layout_width="wrap_content"
-                        android:layout_height="44dp"
+                        android:layout_height="42dp"
                         android:backgroundTint="@color/ultron_crimson"
                         android:text="ADD"
                         android:textColor="@color/ultron_text_primary"

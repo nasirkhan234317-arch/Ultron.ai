@@ -55,12 +55,13 @@ class MainActivity : AppCompatActivity() {
         setupControls()
         observeStateBus()
 
-        // Boot core background service on launch
         UltronCoreService.dispatchAction(this, UltronCoreService.ACTION_SYNC_CONFIG)
     }
 
     override fun onResume() {
         super.onResume()
+        val prefs = UltronApplication.instance.prefs
+        binding.ultronCoreOrb.setAvatarConfig(prefs.avatarStyle, prefs.avatarTheme)
         refreshStatusBadges()
         syncTogglesFromPrefs()
     }
@@ -99,7 +100,36 @@ class MainActivity : AppCompatActivity() {
             UltronCoreService.dispatchAction(this, UltronCoreService.ACTION_ABORT)
         }
 
-        // Permission Setup Badges
+        // Quick v2.0 Power Chips
+        binding.btnQuickScan.setOnClickListener {
+            UltronCoreService.dispatchAction(
+                this,
+                UltronCoreService.ACTION_EXECUTE_TEXT,
+                "Screen dekho aur batao is waqt screen par kya hai"
+            )
+        }
+        binding.btnQuickQrPay.setOnClickListener {
+            UltronCoreService.dispatchAction(
+                this,
+                UltronCoreService.ACTION_EXECUTE_TEXT,
+                "GPay QR scanner kholo"
+            )
+        }
+        binding.btnQuickAiTool.setOnClickListener {
+            UltronCoreService.dispatchAction(
+                this,
+                UltronCoreService.ACTION_EXECUTE_TEXT,
+                "open chatgpt"
+            )
+        }
+        binding.btnQuickCustomCmds.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        // Voice Lock & Permission Badges
+        binding.chipVoiceLock.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         binding.chipPermMic.setOnClickListener { requestRuntimePermissions() }
 
         binding.chipPermAccessibility.setOnClickListener {
@@ -112,11 +142,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.chipPermOverlay.setOnClickListener {
-            val intent = Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
             )
-            startActivity(intent)
         }
 
         binding.chipPermNotifications.setOnClickListener {
@@ -145,7 +173,7 @@ class MainActivity : AppCompatActivity() {
             UltronCoreService.dispatchAction(this, UltronCoreService.ACTION_SYNC_CONFIG)
         }
 
-        // Master "Hey Ultron" Wake Word Toggle
+        // Master Wake Word / Voice Lock Toggle
         binding.switchWakeWord.setOnCheckedChangeListener { _, isChecked ->
             if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
             if (isChecked && !hasMicPermission()) {
@@ -164,7 +192,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             UltronStateBus.state.collectLatest { state ->
                 binding.ultronCoreOrb.setUltronState(state)
-                binding.tvSubtitleStatus.text = "AUTONOMOUS VOICE CORE • ${state.name}"
+                binding.tvSubtitleStatus.text = "CYBER AVATAR CORE • ${state.name}"
             }
         }
 
@@ -220,9 +248,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshStatusBadges() {
-        val prefs = UltronApplication.instance.prefs
+        val app = UltronApplication.instance
+        val prefs = app.prefs
 
-        // Brain Mode badge
         if (prefs.hasApiKey()) {
             binding.tvBrainMode.text = "GEMINI ONLINE"
             binding.tvBrainMode.setBackgroundResource(R.drawable.bg_pill_ok)
@@ -233,6 +261,13 @@ class MainActivity : AppCompatActivity() {
             binding.tvBrainMode.setTextColor(ContextCompat.getColor(this, R.color.ultron_crimson_glow))
         }
 
+        val voiceLockActive = prefs.voiceLockEnabled && app.voicePrintManager.isEnrolled()
+        updateBadge(
+            binding.chipVoiceLock,
+            voiceLockActive,
+            "🔒 My Voice Lock ON",
+            if (app.voicePrintManager.isEnrolled()) "🔓 Voice Enrolled" else "🔒 Setup Voice Lock"
+        )
         updateBadge(binding.chipPermMic, hasMicPermission(), "✓ Mic & Calls", "● Mic & Calls")
         updateBadge(
             binding.chipPermAccessibility,
