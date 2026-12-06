@@ -84,9 +84,13 @@ class UltronPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_PAYMENT_CONFIRM, true)
         set(value) = prefs.edit().putBoolean(KEY_PAYMENT_CONFIRM, value).apply()
 
+    var liveConversationEnabled: Boolean
+        get() = prefs.getBoolean(KEY_LIVE_CONVO, true)
+        set(value) = prefs.edit().putBoolean(KEY_LIVE_CONVO, value).apply()
+
     var maxAgentSteps: Int
-        get() = prefs.getInt(KEY_MAX_STEPS, 12)
-        set(value) = prefs.edit().putInt(KEY_MAX_STEPS, value.coerceIn(3, 20)).apply()
+        get() = prefs.getInt(KEY_MAX_STEPS, 16)
+        set(value) = prefs.edit().putInt(KEY_MAX_STEPS, value.coerceIn(4, 25)).apply()
 
     fun hasApiKey(): Boolean = geminiApiKey.length >= 16
 
@@ -123,6 +127,7 @@ class UltronPreferences(context: Context) {
         private const val KEY_AUTO_ANNOUNCE = "auto_announce_notifications"
         private const val KEY_VISION_ENABLED = "vision_fallback_enabled"
         private const val KEY_PAYMENT_CONFIRM = "payment_confirm_required"
+        private const val KEY_LIVE_CONVO = "live_conversation_enabled"
         private const val KEY_MAX_STEPS = "max_agent_steps"
     }
 }

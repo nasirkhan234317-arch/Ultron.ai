@@ -132,6 +132,62 @@ class AiToolsController(private val context: Context) {
         }
     }
 
+    /**
+     * Downloads any media URL generated inside Ultron's Autonomous AI Browser
+     * and saves it directly into Pictures/UltronAI/ (for images) or Downloads/UltronAI/.
+     */
+    suspend fun downloadMediaToPhone(mediaUrl: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val clean = mediaUrl.trim()
+        if (!clean.startsWith("http://") && !clean.startsWith("https://")) {
+            return@withContext false to "Valid media URL nahi mila."
+        }
+        try {
+            val req = Request.Builder()
+                .url(clean)
+                .header("User-Agent", "UltronAI-Android/3.0")
+                .build()
+            httpClient.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    return@withContext false to "Media download error (HTTP ${resp.code})."
+                }
+                val bytes = resp.body?.bytes() ?: return@withContext false to "Empty file mila."
+                val contentType = resp.header("Content-Type").orEmpty().lowercase()
+                val isImage = contentType.contains("image") ||
+                    clean.endsWith(".png", true) ||
+                    clean.endsWith(".jpg", true) ||
+                    clean.endsWith(".jpeg", true) ||
+                    clean.endsWith(".webp", true)
+
+                if (isImage) {
+                    val fileName = "ULTRON_WEB_${System.currentTimeMillis()}.jpg"
+                    val uri = saveImageToGallery(fileName, bytes)
+                    if (uri != null) {
+                        true to "Generated image Gallery ke Pictures/UltronAI folder mein save kar di hai!"
+                    } else {
+                        false to "Image save nahi ho payi."
+                    }
+                } else {
+                    val ext = when {
+                        contentType.contains("mp4") || clean.contains(".mp4") -> "mp4"
+                        contentType.contains("mpeg") || clean.contains(".mp3") -> "mp3"
+                        contentType.contains("wav") || clean.contains(".wav") -> "wav"
+                        else -> "bin"
+                    }
+                    val dir = File(
+                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                        "UltronAI"
+                    )
+                    dir.mkdirs()
+                    val file = File(dir, "ULTRON_${System.currentTimeMillis()}.$ext")
+                    FileOutputStream(file).use { it.write(bytes) }
+                    true to "Generated file Downloads/UltronAI/${file.name} mein save kar di hai!"
+                }
+            }
+        } catch (e: Exception) {
+            false to "Download error: ${e.message ?: "network issue"}"
+        }
+    }
+
     private fun saveImageToGallery(fileName: String, bytes: ByteArray): Uri? {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

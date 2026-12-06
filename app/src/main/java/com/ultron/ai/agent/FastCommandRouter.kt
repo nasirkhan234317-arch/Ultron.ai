@@ -26,7 +26,11 @@ class FastCommandRouter(
             lower.contains(" pay ") || lower.contains(" rupay") || lower.contains(" rupee") ||
             lower.contains(" upi ") || lower.contains(" image ") || lower.contains(" photo bana") ||
             lower.contains(" chatgpt") || lower.contains(" perplexity") || lower.contains(" claude") ||
-            lower.contains(" deepseek") || lower.contains(" custom command") || lower.contains(" screen dekho")
+            lower.contains(" deepseek") || lower.contains(" custom command") || lower.contains(" screen dekho") ||
+            lower.contains(" free ") || lower.contains(" ai tool") || lower.contains(" dhoondh") ||
+            lower.contains(" dhundh") || lower.contains(" find ") || lower.contains(" website") ||
+            lower.contains(" video bana") || lower.contains(" music bana") || lower.contains(" resume") ||
+            lower.contains(" background remove") || lower.contains(" logo bana")
         ) {
             return null
         }

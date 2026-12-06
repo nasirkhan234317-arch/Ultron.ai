@@ -18,15 +18,18 @@ import com.ultron.ai.data.UltronStateBus
 import com.ultron.ai.model.UltronState
 
 /**
- * Dual-mode Android SpeechRecognizer engine:
- *  - Passive Wake Mode: continuously listens for "Hey Ultron" / "Ultron" (with fuzzy phonetic matching)
- *  - Active Command Mode: captures full Hinglish/English voice command with live transcripts & RMS meter
+ * Dual-mode Android SpeechRecognizer engine upgraded for v3.0 Live Voice Conversation:
+ *  - Passive Wake Mode: listens continuously for "Hey Ultron" / "Ultron"
+ *  - Active Command / Live Talk Mode: captures Hinglish/English voice naturally, supports
+ *    hands-free back-and-forth follow-up replies right after Ultron finishes speaking,
+ *    and gracefully sleeps after silence or exit phrases ("chup ho jao", "bye ultron", "bas").
  */
 class UltronVoiceEngine(
     private val context: Context,
     private val prefs: UltronPreferences,
     private val onWakeDetectedOnly: () -> Unit,
-    private val onCommandCaptured: (String) -> Unit
+    private val onCommandCaptured: (String) -> Unit,
+    private val onConversationEnded: () -> Unit
 ) {
 
     private enum class ListenMode { NONE, WAKE_PASSIVE, ACTIVE_COMMAND }
@@ -35,12 +38,20 @@ class UltronVoiceEngine(
     private var recognizer: SpeechRecognizer? = null
     private var mode = ListenMode.NONE
     private var wakeLoopDesired = false
+    private var liveSessionActive = false
     private var pausedForTts = false
+    private var consecutiveSilentTimeouts = 0
     private var toneGenerator: ToneGenerator? = null
 
     private val restartRunnable = Runnable {
-        if (!pausedForTts && wakeLoopDesired && mode == ListenMode.NONE) {
+        if (!pausedForTts && wakeLoopDesired && mode == ListenMode.NONE && !liveSessionActive) {
             startInternal(ListenMode.WAKE_PASSIVE)
+        }
+    }
+
+    private val followUpListenRunnable = Runnable {
+        if (!pausedForTts && liveSessionActive && mode == ListenMode.NONE) {
+            startInternal(ListenMode.ACTIVE_COMMAND)
         }
     }
 
@@ -48,11 +59,13 @@ class UltronVoiceEngine(
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
+    fun isLiveSessionActive(): Boolean = liveSessionActive
+
     fun setWakeWordEnabled(enabled: Boolean) {
         mainHandler.post {
             wakeLoopDesired = enabled
             if (enabled) {
-                if (!pausedForTts && mode == ListenMode.NONE) {
+                if (!pausedForTts && mode == ListenMode.NONE && !liveSessionActive) {
                     startInternal(ListenMode.WAKE_PASSIVE)
                 }
             } else {
@@ -65,28 +78,60 @@ class UltronVoiceEngine(
         }
     }
 
-    fun startActiveCommandListening(playTone: Boolean = true) {
+    fun startActiveCommandListening(playTone: Boolean = true, enterLiveSession: Boolean = prefs.liveConversationEnabled) {
         mainHandler.post {
             if (!hasMicPermission()) {
                 UltronStateBus.setState(UltronState.ERROR, "Microphone permission allow karo.")
                 return@post
             }
             mainHandler.removeCallbacks(restartRunnable)
+            mainHandler.removeCallbacks(followUpListenRunnable)
+            consecutiveSilentTimeouts = 0
+            if (enterLiveSession) {
+                liveSessionActive = true
+            }
             if (playTone) playChime()
             startInternal(ListenMode.ACTIVE_COMMAND)
         }
     }
 
-    fun onTtsSpeakingChanged(isSpeaking: Boolean) {
+    fun endLiveSession() {
+        mainHandler.post {
+            liveSessionActive = false
+            consecutiveSilentTimeouts = 0
+            mainHandler.removeCallbacks(followUpListenRunnable)
+            if (mode == ListenMode.ACTIVE_COMMAND) {
+                stopListeningInternal()
+            }
+            onConversationEnded()
+            if (wakeLoopDesired && !pausedForTts) {
+                scheduleWakeRestart(600L)
+            } else {
+                UltronStateBus.setState(UltronState.IDLE, "ULTRON READY")
+            }
+        }
+    }
+
+    /**
+     * Called by UltronCoreService whenever TTS starts or finishes speaking.
+     * In Live Conversation Mode, finishing speech automatically re-opens the mic for natural follow-up!
+     */
+    fun onTtsSpeakingChanged(isSpeaking: Boolean, agentStillWorking: Boolean) {
         mainHandler.post {
             pausedForTts = isSpeaking
             if (isSpeaking) {
                 mainHandler.removeCallbacks(restartRunnable)
-                if (mode == ListenMode.WAKE_PASSIVE) {
+                mainHandler.removeCallbacks(followUpListenRunnable)
+                if (mode != ListenMode.NONE) {
                     stopListeningInternal()
                 }
-            } else if (wakeLoopDesired && mode == ListenMode.NONE) {
-                mainHandler.postDelayed(restartRunnable, 550L)
+            } else if (!agentStillWorking) {
+                if (liveSessionActive && prefs.liveConversationEnabled) {
+                    mainHandler.removeCallbacks(followUpListenRunnable)
+                    mainHandler.postDelayed(followUpListenRunnable, 420L)
+                } else if (wakeLoopDesired && mode == ListenMode.NONE) {
+                    mainHandler.postDelayed(restartRunnable, 550L)
+                }
             }
         }
     }
@@ -94,7 +139,10 @@ class UltronVoiceEngine(
     fun stopAll() {
         mainHandler.post {
             wakeLoopDesired = false
+            liveSessionActive = false
+            consecutiveSilentTimeouts = 0
             mainHandler.removeCallbacks(restartRunnable)
+            mainHandler.removeCallbacks(followUpListenRunnable)
             stopListeningInternal()
             UltronStateBus.setRms(-2f)
             UltronStateBus.setState(UltronState.IDLE, "ULTRON READY")
@@ -136,12 +184,18 @@ class UltronVoiceEngine(
                 putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 900L)
                 putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 700L)
             } else {
-                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1700L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1900L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1400L)
             }
         }
 
         if (targetMode == ListenMode.ACTIVE_COMMAND) {
-            UltronStateBus.setState(UltronState.LISTENING, "Sun raha hu, ${prefs.userName}...")
+            val label = if (liveSessionActive) {
+                "🎙️ Live Talk Active — Sun raha hu, ${prefs.userName}..."
+            } else {
+                "Sun raha hu, ${prefs.userName}..."
+            }
+            UltronStateBus.setState(UltronState.LISTENING, label)
         } else if (UltronStateBus.state.value == UltronState.IDLE) {
             UltronStateBus.setState(UltronState.WAKE_LISTENING, "Listening for \"Hey Ultron\"...")
         }
@@ -166,7 +220,7 @@ class UltronVoiceEngine(
     }
 
     private fun scheduleWakeRestart(delayMs: Long) {
-        if (!wakeLoopDesired || pausedForTts) return
+        if (!wakeLoopDesired || pausedForTts || liveSessionActive) return
         mainHandler.removeCallbacks(restartRunnable)
         mainHandler.postDelayed(restartRunnable, delayMs)
     }
@@ -174,9 +228,9 @@ class UltronVoiceEngine(
     private fun playChime() {
         try {
             if (toneGenerator == null) {
-                toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, 70)
+                toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, 65)
             }
-            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 110)
+            toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 100)
         } catch (_: Exception) {
         }
     }
@@ -203,9 +257,24 @@ class UltronVoiceEngine(
             UltronStateBus.setRms(-2f)
 
             if (wasActive) {
-                if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
-                    UltronStateBus.setState(UltronState.IDLE, "Kuch sunayi nahi diya. Dubara try karo.")
+                if (liveSessionActive &&
+                    (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+                ) {
+                    consecutiveSilentTimeouts++
+                    if (consecutiveSilentTimeouts < 2) {
+                        UltronStateBus.setState(UltronState.IDLE, "Kuch aur puchna hai, ${prefs.userName}?")
+                        mainHandler.postDelayed(followUpListenRunnable, 550L)
+                        return
+                    } else {
+                        // Quiet for 2 cycles -> smoothly return to standby / Voice Lock
+                        liveSessionActive = false
+                        consecutiveSilentTimeouts = 0
+                        onConversationEnded()
+                        UltronStateBus.setState(UltronState.IDLE, "ULTRON STANDBY — Tap orb or say \"Hey Ultron\"")
+                    }
                 } else {
+                    liveSessionActive = false
+                    onConversationEnded()
                     UltronStateBus.setState(UltronState.IDLE, "Mic ready.")
                 }
             }
@@ -227,6 +296,8 @@ class UltronVoiceEngine(
 
             if (topText.isEmpty()) {
                 if (finishedMode == ListenMode.ACTIVE_COMMAND) {
+                    liveSessionActive = false
+                    onConversationEnded()
                     UltronStateBus.setState(UltronState.IDLE, "ULTRON READY")
                 }
                 scheduleWakeRestart(600L)
@@ -234,20 +305,32 @@ class UltronVoiceEngine(
             }
 
             if (finishedMode == ListenMode.ACTIVE_COMMAND) {
+                consecutiveSilentTimeouts = 0
+                val lower = topText.lowercase()
+                if (EXIT_PHRASES.any { lower == it || lower.startsWith("$it ") }) {
+                    liveSessionActive = false
+                    onConversationEnded()
+                    UltronStateBus.setTranscript("Standby mode active, ${prefs.userName}.")
+                    onCommandCaptured("__ULTRON_SLEEP__")
+                    scheduleWakeRestart(1800L)
+                    return
+                }
                 UltronStateBus.setTranscript(topText)
                 onCommandCaptured(topText)
-                scheduleWakeRestart(1800L)
+                if (!liveSessionActive) {
+                    scheduleWakeRestart(1800L)
+                }
             } else if (finishedMode == ListenMode.WAKE_PASSIVE) {
                 val wakeResult = matchWakeWord(matches)
                 if (wakeResult != null) {
                     playChime()
+                    if (prefs.liveConversationEnabled) {
+                        liveSessionActive = true
+                    }
                     if (wakeResult.isNotBlank()) {
-                        // Single-shot: "Hey Ultron WhatsApp kholo" -> execute immediately
                         UltronStateBus.setTranscript(wakeResult)
                         onCommandCaptured(wakeResult)
-                        scheduleWakeRestart(1800L)
                     } else {
-                        // Two-step: "Hey Ultron" -> acknowledge & start active listening
                         onWakeDetectedOnly()
                         mainHandler.postDelayed({ startActiveCommandListening(playTone = false) }, 750L)
                     }
@@ -271,11 +354,6 @@ class UltronVoiceEngine(
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
     }
 
-    /**
-     * Checks all speech hypotheses against user wake words + phonetic variants
-     * ("ultron", "altron", "ultran", "ultra on", "अल्ट्रॉन").
-     * Returns null if not matched, empty string if wake-word only, or remaining inline command.
-     */
     private fun matchWakeWord(candidates: List<String>): String? {
         val triggers = (prefs.wakeWords + PHONETIC_VARIANTS).distinct()
             .sortedByDescending { it.length }
@@ -285,10 +363,9 @@ class UltronVoiceEngine(
             for (trigger in triggers) {
                 val idx = lower.indexOf(trigger)
                 if (idx >= 0) {
-                    val after = candidate.substring((idx + trigger.length).coerceAtMost(candidate.length))
+                    return candidate.substring((idx + trigger.length).coerceAtMost(candidate.length))
                         .trimStart(',', '.', ':', ' ', '-', '!')
                         .trim()
-                    return after
                 }
             }
         }
@@ -296,6 +373,19 @@ class UltronVoiceEngine(
     }
 
     companion object {
+        private val EXIT_PHRASES = listOf(
+            "chup ho jao",
+            "stop listening",
+            "stop talking",
+            "bye ultron",
+            "goodbye ultron",
+            "goodbye",
+            "bas kar",
+            "bas karo",
+            "standby",
+            "so jao"
+        )
+
         private val PHONETIC_VARIANTS = listOf(
             "hey ultron",
             "ok ultron",

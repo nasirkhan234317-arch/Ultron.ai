@@ -26,7 +26,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-black"
                 android:letterSpacing="0.22"
-                android:text="U L T R O N  2.0"
+                android:text="U L T R O N  3.0"
                 android:textColor="@color/ultron_crimson"
                 android:textSize="20sp" />
 
@@ -184,6 +184,18 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/btnQuickFreeAi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_input_cyber"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="🌐 Free AI Tool"
+                    android:textColor="@color/ultron_crimson_glow"
+                    android:textSize="11sp" />
+
+                <TextView
                     android:id="@+id/btnQuickScan"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -227,7 +239,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="5dp"
                     android:text="⚡ Custom Cmds"
-                    android:textColor="@color/ultron_crimson_glow"
+                    android:textColor="@color/ultron_text_primary"
                     android:textSize="11sp" />
             </LinearLayout>
         </HorizontalScrollView>
@@ -250,10 +262,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:text="Floating HUD"
+                    android:layout_marginEnd="4dp"
+                    android:text="HUD"
                     android:textColor="@color/ultron_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switchHud"
@@ -264,17 +276,38 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_weight="1.2"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:text="Live Talk"
+                    android:textColor="@color/ultron_cyan"
+                    android:textSize="11sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchLiveTalk"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.2"
                 android:gravity="end|center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginEnd="4dp"
                     android:text="Hey Ultron"
                     android:textColor="@color/ultron_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switchWakeWord"

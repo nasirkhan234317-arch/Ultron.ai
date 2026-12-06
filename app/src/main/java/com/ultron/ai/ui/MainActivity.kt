@@ -100,7 +100,17 @@ class MainActivity : AppCompatActivity() {
             UltronCoreService.dispatchAction(this, UltronCoreService.ACTION_ABORT)
         }
 
-        // Quick v2.0 Power Chips
+        // Quick v3.0 Power Chips
+        binding.btnQuickFreeAi.setOnClickListener {
+            binding.etCommand.setText("Free AI tool dhoondh kar ")
+            binding.etCommand.setSelection(binding.etCommand.text.length)
+            binding.etCommand.requestFocus()
+            Toast.makeText(
+                this,
+                "Type ya Mic se bolo: e.g. 'Free AI tool dhoondh kar cyberpunk logo banao'",
+                Toast.LENGTH_LONG
+            ).show()
+        }
         binding.btnQuickScan.setOnClickListener {
             UltronCoreService.dispatchAction(
                 this,
@@ -173,6 +183,24 @@ class MainActivity : AppCompatActivity() {
             UltronCoreService.dispatchAction(this, UltronCoreService.ACTION_SYNC_CONFIG)
         }
 
+        // Master Live Voice Conversation Toggle (Auto-listen after speaking)
+        binding.switchLiveTalk.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
+            if (isChecked && !hasMicPermission()) {
+                suppressSwitchCallbacks = true
+                binding.switchLiveTalk.isChecked = false
+                suppressSwitchCallbacks = false
+                requestRuntimePermissions()
+                return@setOnCheckedChangeListener
+            }
+            prefs.liveConversationEnabled = isChecked
+            if (isChecked) {
+                UltronCoreService.dispatchAction(this, UltronCoreService.ACTION_START_LIVE_TALK)
+            } else {
+                UltronCoreService.dispatchAction(this, UltronCoreService.ACTION_STOP_LIVE_TALK)
+            }
+        }
+
         // Master Wake Word / Voice Lock Toggle
         binding.switchWakeWord.setOnCheckedChangeListener { _, isChecked ->
             if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
@@ -192,7 +220,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             UltronStateBus.state.collectLatest { state ->
                 binding.ultronCoreOrb.setUltronState(state)
-                binding.tvSubtitleStatus.text = "CYBER AVATAR CORE • ${state.name}"
+                binding.tvSubtitleStatus.text = "AUTONOMOUS AI CORE • ${state.name}"
             }
         }
 
@@ -243,6 +271,7 @@ class MainActivity : AppCompatActivity() {
         val prefs = UltronApplication.instance.prefs
         suppressSwitchCallbacks = true
         binding.switchHud.isChecked = prefs.hudEnabled && Settings.canDrawOverlays(this)
+        binding.switchLiveTalk.isChecked = prefs.liveConversationEnabled
         binding.switchWakeWord.isChecked = prefs.wakeWordEnabled && hasMicPermission()
         suppressSwitchCallbacks = false
     }

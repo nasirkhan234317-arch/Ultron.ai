@@ -76,6 +76,13 @@
             android:parentActivityName=".ui.MainActivity"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Built-in Autonomous AI Tools Web Browser -->
+        <activity
+            android:name=".ui.UltronAiBrowserActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Persistent Background Voice, Wake Word & Floating HUD Service -->
         <service
             android:name=".service.UltronCoreService"

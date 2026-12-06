@@ -2,8 +2,10 @@ package com.ultron.ai.agent
 
 import android.content.Context
 import com.ultron.ai.controller.AiToolsController
+import com.ultron.ai.controller.FreeAiToolDiscovery
 import com.ultron.ai.controller.PaymentController
 import com.ultron.ai.controller.SystemController
+import com.ultron.ai.controller.UltronWebBridge
 import com.ultron.ai.data.CustomCommandManager
 import com.ultron.ai.data.PersonalMemoryManager
 import com.ultron.ai.data.UltronPreferences
@@ -25,13 +27,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * ULTRON v2.0 Multi-Step Autonomous Android Agent Engine.
+ * ULTRON v3.0 Multi-Step Autonomous Agent & Live Voice Companion Engine.
  * Orchestrates:
+ *  - Autonomous Free AI Tool Discovery (Curated + Live Hugging Face Spaces + Web)
+ *  - Built-in Autonomous AI Browser with Surgical JS DOM Typing/Clicking/Media Saving
  *  - Safe Voice-Confirmed UPI Payments (GPay, PhonePe, Paytm, BHIM)
  *  - User Custom Voice Commands & Macros
  *  - Instant Offline Fast Commands
- *  - External AI Tools (ChatGPT, Claude, Perplexity, DeepSeek, Canva), AI Image Gen, Web Research, Webhooks
- *  - Multi-Step Gemini Accessibility + Vision Screen Control Loops
+ *  - Full Android Accessibility + Vision Screen Control & Natural Hinglish Voice Chat
  */
 class UltronAgentEngine(
     context: Context,
@@ -41,9 +44,11 @@ class UltronAgentEngine(
     private val ttsEngine: UltronTtsEngine
 ) {
 
-    private val systemController = SystemController(context.applicationContext)
-    private val paymentController = PaymentController(context.applicationContext, systemController)
-    private val aiToolsController = AiToolsController(context.applicationContext)
+    private val appContext = context.applicationContext
+    private val systemController = SystemController(appContext)
+    private val paymentController = PaymentController(appContext, systemController)
+    private val aiToolsController = AiToolsController(appContext)
+    private val freeAiToolDiscovery = FreeAiToolDiscovery()
     private val fastRouter = FastCommandRouter(systemController, memoryManager)
     private val geminiClient = GeminiClient(prefs)
 
@@ -56,6 +61,7 @@ class UltronAgentEngine(
         activeJob?.cancel()
         activeJob = null
         UltronStateBus.setTaskActive(false)
+        UltronWebBridge.updateBanner("Autopilot stopped")
         UltronStateBus.setState(UltronState.IDLE, "Task aborted, ${prefs.userName}.")
         if (announce) {
             UltronStateBus.appendMessage(ChatRole.SYSTEM, "Task aborted by user.")
@@ -67,6 +73,15 @@ class UltronAgentEngine(
         val command = rawCommand.trim()
         if (command.isEmpty()) return
 
+        if (command == "__ULTRON_SLEEP__") {
+            activeJob?.cancel()
+            UltronStateBus.setTaskActive(false)
+            val sleepMsg = "Theek hai ${prefs.userName}, standby mode mein ja raha hu. Jab zarurat ho bolna Hey Ultron."
+            UltronStateBus.appendMessage(ChatRole.ULTRON, sleepMsg)
+            ttsEngine.speak(sleepMsg)
+            return
+        }
+
         activeJob?.cancel()
 
         UltronStateBus.appendMessage(ChatRole.USER, command)
@@ -75,14 +90,13 @@ class UltronAgentEngine(
         activeJob = scope.launch {
             UltronStateBus.setTaskActive(true)
             try {
-                // Phase 0: Check Pending Payment Voice Confirmation Gate!
+                // Phase 0: Check Pending Payment Voice Confirmation Gate
                 if (paymentController.hasActivePendingPayment()) {
                     val lower = command.lowercase()
                     if (lower in CONFIRM_WORDS || lower.contains("confirm") || lower.contains("pay karo")) {
                         val pending = paymentController.pendingPayment
                         val (ok, msg) = paymentController.executeConfirmedPayment()
                         finishWithReply(msg)
-                        // If contact-based payment (no UPI ID), continue Gemini navigation to prefill amount (stopping before PIN!)
                         if (ok && pending != null && !pending.upiId.contains("@") && prefs.hasApiKey()) {
                             delay(1600L)
                             runGeminiAgentLoop(
@@ -96,7 +110,7 @@ class UltronAgentEngine(
                     }
                 }
 
-                // Phase 1: Check User Custom Voice Commands FIRST!
+                // Phase 1: User Custom Voice Commands
                 val customMatch = customCommandManager.findMatch(command)
                 if (customMatch != null) {
                     UltronStateBus.appendMessage(
@@ -129,16 +143,16 @@ class UltronAgentEngine(
                     }
                 }
 
-                // Phase 4: Check Gemini API key before multi-step cloud loop
+                // Phase 4: Check Gemini API Key
                 if (!prefs.hasApiKey()) {
-                    val msg = "Offline mode mein basic controls aur Custom Commands chalte hain. Smart WhatsApp, UPI payment automation aur AI Tools chalane ke liye Settings mein apni free Gemini API key daal do, ${prefs.userName}."
+                    val msg = "Offline mode mein basic phone controls aur Custom Commands chalte hain. Free AI tools khud dhoondhne, unpar kaam karne aur meri voice chat ke liye Settings mein apni free Gemini API key daal do, ${prefs.userName}."
                     UltronStateBus.setState(UltronState.ERROR, "Gemini API key required")
                     UltronStateBus.appendMessage(ChatRole.ULTRON, msg)
                     ttsEngine.speak(msg)
                     return@launch
                 }
 
-                // Phase 5: Multi-Step Gemini Autonomous Phone & AI Tool Loop
+                // Phase 5: Multi-Step Autonomous Gemini + AI Browser + Accessibility Loop
                 val forceVisionImmediately = lowerCmd.contains("screen dekho") ||
                     lowerCmd.contains("screen par kya") ||
                     lowerCmd.contains("what is on my screen") ||
@@ -176,7 +190,6 @@ class UltronAgentEngine(
                 }
             }
             CustomCommandType.UPI_PAYMENT -> {
-                // Expected payload format: "recipient|upiId|amount|app" or natural language
                 val parts = cmd.payload.split("|").map { it.trim() }
                 if (parts.size >= 3) {
                     val staged = paymentController.stagePayment(
@@ -215,6 +228,7 @@ class UltronAgentEngine(
 
     private fun finishWithReply(reply: String) {
         UltronStateBus.setState(UltronState.SPEAKING, reply)
+        UltronWebBridge.updateBanner("Done: ${reply.take(65)}")
         UltronStateBus.appendMessage(ChatRole.ULTRON, reply)
         memoryManager.recordTurn("Ultron", reply)
         ttsEngine.speak(reply)
@@ -227,13 +241,21 @@ class UltronAgentEngine(
 
         for (step in 1..maxSteps) {
             UltronStateBus.setState(UltronState.THINKING, "Thinking (Step $step/$maxSteps)...")
+            UltronWebBridge.updateBanner("AI Thinking (Step $step/$maxSteps)...")
+
+            // Capture live DOM automatically whenever Ultron's built-in AI Browser is on screen!
+            val browserDom = if (UltronWebBridge.isBrowserActive()) {
+                UltronWebBridge.inspectDom()
+            } else {
+                null
+            }
 
             val acc = UltronAccessibilityService.instance
             val snapshot = acc?.captureUiSnapshot()
             val uiSummary = snapshot?.toPromptSummary()
                 ?: "Accessibility Service is NOT enabled. Screen elements unavailable."
 
-            val shouldAttachVision = acc != null && (
+            val shouldAttachVision = acc != null && browserDom.isNullOrBlank() && (
                 forceVisionNextStep ||
                     (prefs.visionFallbackEnabled && (snapshot?.elements?.size ?: 0) < 6 && step > 1)
                 )
@@ -249,6 +271,7 @@ class UltronAgentEngine(
                 stepIndex = step,
                 maxSteps = maxSteps,
                 uiSummary = uiSummary,
+                browserDomSummary = browserDom,
                 actionHistory = actionHistory,
                 recentConversation = memoryManager.getRecentConversationSummary(),
                 personalMemories = memoryManager.buildMemoryPromptBlock(),
@@ -271,7 +294,6 @@ class UltronAgentEngine(
 
             if (actionType == "analyze_screen_vision") {
                 forceVisionNextStep = true
-                actionOutcome = "Capturing Vision screenshot for inspection"
                 UltronStateBus.appendMessage(ChatRole.SYSTEM, "👁️ Step $step • Capturing Screen Vision...")
                 actionHistory.add("analyze_screen_vision -> screenshot requested for next step")
                 delay(400L)
@@ -279,37 +301,36 @@ class UltronAgentEngine(
             }
 
             if (actionType != "none" && actionType.isNotEmpty()) {
-                UltronStateBus.setState(
-                    UltronState.EXECUTING,
-                    "Step $step: ${formatActionLabel(decision.action)}"
-                )
-                UltronStateBus.appendMessage(
-                    ChatRole.SYSTEM,
-                    "⚡ Step $step • ${formatActionLabel(decision.action)}"
-                )
+                val label = formatActionLabel(decision.action)
+                UltronStateBus.setState(UltronState.EXECUTING, "Step $step: $label")
+                UltronWebBridge.updateBanner("Step $step: $label")
+                UltronStateBus.appendMessage(ChatRole.SYSTEM, "⚡ Step $step • $label")
                 actionOutcome = performAction(decision.action)
-                actionHistory.add("${decision.action.type}(${decision.action.params}) -> $actionOutcome")
+                actionHistory.add("${decision.action.type}(${decision.action.params}) -> ${actionOutcome.take(1800)}")
             }
 
             if (decision.done) {
                 val finalSpeech = decision.speak.ifBlank { actionOutcome }
                 finishWithReply(finalSpeech)
                 return
-            } else if (decision.speak.isNotBlank() && step == 1) {
+            } else if (decision.speak.isNotBlank() && step <= 2) {
                 UltronStateBus.setTranscript(decision.speak)
                 ttsEngine.speak(decision.speak)
             }
 
             val settleDelay = when (actionType) {
+                "discover_free_ai_tool", "web_research", "ai_browser_inspect" -> 250L
+                "ai_browser_open" -> 3400L
+                "ai_browser_click" -> 2400L
+                "ai_browser_type" -> 900L
                 "open_app", "whatsapp_open_chat", "youtube_search", "web_search", "open_ai_tool", "upi_open_scanner" -> 1600L
-                "web_research" -> 250L
-                "wait" -> decision.action.intParam("ms", 1200).toLong().coerceIn(400L, 4000L)
+                "wait" -> decision.action.intParam("ms", 2000).toLong().coerceIn(500L, 6000L)
                 else -> 950L
             }
             delay(settleDelay)
         }
 
-        val timeoutMsg = "Maximum steps complete ho gaye, ${prefs.userName}. Screen check kar lo."
+        val timeoutMsg = "Maximum steps complete ho gaye, ${prefs.userName}. Screen par result check kar lo."
         UltronStateBus.appendMessage(ChatRole.ULTRON, timeoutMsg)
         ttsEngine.speak(timeoutMsg)
     }
@@ -317,6 +338,30 @@ class UltronAgentEngine(
     private suspend fun performAction(action: AgentAction): String {
         val acc = UltronAccessibilityService.instance
         return when (action.type.lowercase()) {
+            // --- v3.0 Autonomous Free AI Tool Discovery & Built-in AI Browser ---
+            "discover_free_ai_tool" -> {
+                UltronStateBus.setState(UltronState.EXECUTING, "Searching best free AI tools online...")
+                freeAiToolDiscovery.discoverFreeTools(
+                    taskQuery = action.stringParam("task_query"),
+                    categoryHint = action.stringParam("category")
+                )
+            }
+            "ai_browser_open" -> UltronWebBridge.openUrl(
+                context = appContext,
+                url = action.stringParam("url"),
+                toolTitle = action.stringParam("tool_name").ifBlank { "ULTRON AI TOOL" }
+            )
+            "ai_browser_inspect" -> UltronWebBridge.inspectDom()
+            "ai_browser_type" -> UltronWebBridge.typeIntoElement(
+                domId = action.intParam("dom_id", 1),
+                text = action.stringParam("text"),
+                submit = action.boolParam("submit", false)
+            )
+            "ai_browser_click" -> UltronWebBridge.clickElement(action.intParam("dom_id", 1))
+            "ai_browser_scroll" -> UltronWebBridge.scrollPage(action.stringParam("direction").ifEmpty { "down" })
+            "ai_browser_save_media" -> aiToolsController.downloadMediaToPhone(action.stringParam("url")).second
+
+            // --- Phone, Apps & Direct Controls ---
             "open_app" -> systemController.openApp(action.stringParam("app_name")).second
             "call_contact" -> systemController.callContact(action.stringParam("target")).second
             "send_sms" -> systemController.sendSms(
@@ -366,6 +411,7 @@ class UltronAgentEngine(
                     "Notification Reader service active nahi hai."
                 }
             }
+
             // --- Safe UPI Payment Tools ---
             "upi_pay_prepare" -> {
                 val staged = paymentController.stagePayment(
@@ -387,7 +433,7 @@ class UltronAgentEngine(
                 action.stringParam("app").ifEmpty { "gpay" }
             ).second
 
-            // --- Advanced AI Tools Orchestration ---
+            // --- Direct AI Tools ---
             "open_ai_tool" -> aiToolsController.openAiTool(
                 toolName = action.stringParam("tool"),
                 initialQuery = action.stringParam("prompt")
@@ -480,7 +526,7 @@ class UltronAgentEngine(
                 else if (acc.performGlobal(name)) "Executed global action: $name"
                 else "Global action $name failed"
             }
-            "wait" -> "Waited for screen update"
+            "wait" -> "Waited for page / AI tool processing"
             else -> "Done"
         }
     }
