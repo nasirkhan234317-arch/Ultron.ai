@@ -91,19 +91,21 @@ class VoiceBiometricWakeListener(
 
             var recorder: AudioRecord? = null
             try {
-                recorder = AudioRecord(
+                val activeRecorder = AudioRecord(
                     MediaRecorder.AudioSource.VOICE_RECOGNITION,
                     sampleRate,
                     AudioFormat.CHANNEL_IN_MONO,
                     AudioFormat.ENCODING_PCM_16BIT,
                     max(minBuf * 2, 4096)
                 )
-                if (recorder.state != AudioRecord.STATE_INITIALIZED) {
-                    recorder.release()
+                recorder = activeRecorder
+                if (activeRecorder.state != AudioRecord.STATE_INITIALIZED) {
+                    activeRecorder.release()
+                    recorder = null
                     Thread.sleep(600L)
                     continue
                 }
-                recorder.startRecording()
+                activeRecorder.startRecording()
                 if (UltronStateBus.state.value == UltronState.IDLE) {
                     UltronStateBus.setState(
                         UltronState.WAKE_LISTENING,
@@ -112,7 +114,7 @@ class VoiceBiometricWakeListener(
                 }
 
                 while (running.get() && !paused.get()) {
-                    val read = recorder.read(chunk, 0, chunkSize)
+                    val read = activeRecorder.read(chunk, 0, chunkSize)
                     if (read <= 0) break
 
                     var sumSq = 0.0
@@ -163,10 +165,10 @@ class VoiceBiometricWakeListener(
                                 // Release AudioRecord IMMEDIATELY before SpeechRecognizer takes mic!
                                 paused.set(true)
                                 try {
-                                    recorder.stop()
+                                    activeRecorder.stop()
                                 } catch (_: Exception) {
                                 }
-                                recorder.release()
+                                activeRecorder.release()
                                 recorder = null
                                 onOwnerVoiceVerified(result)
                                 break
